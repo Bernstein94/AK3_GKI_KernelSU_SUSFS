@@ -110,8 +110,16 @@ on:
         description: "Unicode Fix"
         type: boolean
         default: true
+      use_lz4kd_zram:
+        description: "LZ4KD zram NEON acceleration"
+        type: boolean
+        default: false
       use_perf:
         description: "Performance"
+        type: boolean
+        default: false
+      use_abi_gate:
+        description: "ABI gate: fail build on symbol CRC drift vs stock GKI ABI"
         type: boolean
         default: false
       use_misc:

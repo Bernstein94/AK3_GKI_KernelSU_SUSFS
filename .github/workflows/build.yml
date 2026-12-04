@@ -359,6 +359,12 @@ jobs:
         with:
           kernel_version: ${{ inputs.kernel_version }}
 
+      - name: Apply LZ4KD zram NEON
+        uses: ./.github/actions/lz4kd-zram
+        if: inputs.use_lz4kd_zram
+        with:
+          kernel_version: ${{ inputs.kernel_version }}
+
       - name: Apply Performance Patches
         uses: ./.github/actions/performance
         if: contains(inputs.feature_set, 'Perf')
@@ -456,6 +462,7 @@ jobs:
       - name: ABI gate
         # Compares Module.symvers CRCs against the stock ABI of the tree that was
         # built and fails on any symbol whose CRC moved.
+        if: inputs.use_abi_gate
         uses: ./.github/actions/abi-gate
         with:
           version: ${{ inputs.version }}

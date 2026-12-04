@@ -1,0 +1,33 @@
+name: 'Apply LZ4KD zram NEON'
+description: 'Apply ARM64 NEON-accelerated LZ4 decompression for zram'
+inputs:
+  kernel_version:
+    description: 'Kernel version (e.g., 6.1)'
+    required: true
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Copy LZ4KD zram sources into kernel tree
+      shell: bash
+      run: |
+        set -euo pipefail
+        DEST="${{ github.workspace }}/kernel/common/lib/lz4"
+        rm -rf "$DEST"
+        cp -r "${{ github.workspace }}/.github/actions/lz4kd-zram/files/lz4" "$DEST"
+        cp "${{ github.workspace }}/.github/actions/lz4kd-zram/files/include/linux/lz4.h" "${{ github.workspace }}/kernel/common/include/linux/lz4.h"
+
+        # Verify critical files landed
+        test -f "$DEST/lz4.h" || { echo "ERROR: $DEST/lz4.h missing after copy" >&2; exit 1; }
+        test -f "$DEST/lz4.c" || { echo "ERROR: $DEST/lz4.c missing after copy" >&2; exit 1; }
+        test -f "$DEST/lz4hc.c" || { echo "ERROR: $DEST/lz4hc.c missing after copy" >&2; exit 1; }
+        test -f "${{ github.workspace }}/kernel/common/include/linux/lz4.h" || { echo "ERROR: include/linux/lz4.h missing after copy" >&2; exit 1; }
+
+        echo "[+] LZ4KD sources copied to kernel tree:"
+        find "$DEST" -type f | sort
+
+    - name: Apply LZ4 NEON patch
+      shell: bash
+      working-directory: ${{ github.workspace }}/kernel/common
+      run: |
+        bash "${{ github.workspace }}/.github/actions/lz4kd-zram/files/apply_lz4_neon.sh"
